@@ -9,10 +9,10 @@
 #include <linux/kstrtox.h> // kstrtou8, etc.
 
 /* memory map:
-* 0xff200000 : r_duty_cycle
-* 0xff200004 : g_duty_cycle
-* 0xff200008 : b_duty_cycle
-* 0xff20000C : pwm_period
+* 0xff200020 : r_duty_cycle
+* 0xff200024 : g_duty_cycle
+* 0xff200028 : b_duty_cycle
+* 0xff20002C : pwm_period
 */
 
 #define R_DUTY_CYCLE_OFFSET 0
