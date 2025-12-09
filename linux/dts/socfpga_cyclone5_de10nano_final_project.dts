@@ -1,0 +1,7 @@
+#include "socfpga_cyclone5_de10nano.dtsi"
+/{
+    pwm_rgb: pwm_rgb@ff200000 {
+        compatible = "mcabee,pwm_rgb";
+        reg = <0xff200000 16>;
+    };
+};
