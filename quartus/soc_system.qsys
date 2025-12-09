@@ -30,7 +30,7 @@
          type = "boolean";
       }
    }
-   element jtag_master
+   element jtag_mm1
    {
       datum _sortIndex
       {
@@ -38,27 +38,19 @@
          type = "int";
       }
    }
-   element soc_system
+   element pwm_avalon_0
    {
-      datum _originalDeviceFamily
+      datum _sortIndex
       {
-         value = "Cyclone V";
-         type = "String";
+         value = "3";
+         type = "int";
       }
    }
-   element soc_system
+   element pwm_avalon_0.avalon_slave_0
    {
-      datum _originalDeviceFamily
+      datum baseAddress
       {
-         value = "Cyclone V";
-         type = "String";
-      }
-   }
-   element soc_system
-   {
-      datum _originalDeviceFamily
-      {
-         value = "Cyclone V";
+         value = "0";
          type = "String";
       }
    }
@@ -347,6 +339,11 @@
  <interface name="hps_spim0" internal="hps.spim0" />
  <interface name="hps_spim0_sclk_out" internal="hps.spim0_sclk_out" />
  <interface name="memory" internal="hps.memory" type="conduit" dir="end" />
+ <interface
+   name="pwm_controller"
+   internal="pwm_avalon_0.pwm_controller"
+   type="conduit"
+   dir="end" />
  <interface name="reset" internal="fpga_clk.clk_in_reset" type="reset" dir="end" />
  <module name="fpga_clk" kind="clock_source" version="24.1" enabled="1">
   <parameter name="clockFrequency" value="50000000" />
@@ -501,7 +498,7 @@
   <parameter name="FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_I2C3_CLK" value="100" />
   <parameter name="FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_QSPI_SCLK_OUT" value="100" />
   <parameter name="FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_SDIO_CCLK" value="100" />
-  <parameter name="FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_SPIM0_SCLK_OUT" value="10" />
+  <parameter name="FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_SPIM0_SCLK_OUT" value="100" />
   <parameter name="FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_SPIM1_SCLK_OUT" value="100" />
   <parameter name="GPIO_Enable">No,No,No,No,No,No,No,No,No,Yes,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Yes,No,No,No,No,Yes,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,No,Yes,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No</parameter>
   <parameter name="GP_Enable" value="false" />
@@ -885,7 +882,7 @@
   <parameter name="use_default_mpu_clk" value="true" />
  </module>
  <module
-   name="jtag_master"
+   name="jtag_mm1"
    kind="altera_jtag_avalon_master"
    version="24.1"
    enabled="1">
@@ -898,11 +895,31 @@
   <parameter name="PLI_PORT" value="50000" />
   <parameter name="USE_PLI" value="0" />
  </module>
+ <module name="pwm_avalon_0" kind="pwm_avalon" version="1.0" enabled="1" />
+ <connection
+   kind="avalon"
+   version="24.1"
+   start="hps.h2f_lw_axi_master"
+   end="pwm_avalon_0.avalon_slave_0">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0000" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
+ <connection
+   kind="avalon"
+   version="24.1"
+   start="jtag_mm1.master"
+   end="pwm_avalon_0.avalon_slave_0">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0000" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
+ <connection kind="clock" version="24.1" start="fpga_clk.clk" end="jtag_mm1.clk" />
  <connection
    kind="clock"
    version="24.1"
    start="fpga_clk.clk"
-   end="jtag_master.clk" />
+   end="pwm_avalon_0.clk" />
  <connection
    kind="clock"
    version="24.1"
@@ -912,7 +929,17 @@
    kind="reset"
    version="24.1"
    start="fpga_clk.clk_reset"
-   end="jtag_master.clk_reset" />
+   end="jtag_mm1.clk_reset" />
+ <connection
+   kind="reset"
+   version="24.1"
+   start="fpga_clk.clk_reset"
+   end="pwm_avalon_0.rst" />
+ <connection
+   kind="reset"
+   version="24.1"
+   start="hps.h2f_reset"
+   end="pwm_avalon_0.rst" />
  <interconnectRequirement for="$system" name="qsys_mm.clockCrossingAdapter" value="HANDSHAKE" />
  <interconnectRequirement for="$system" name="qsys_mm.maxAdditionalLatency" value="1" />
 </system>
