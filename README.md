@@ -1,6 +1,6 @@
 # 467-final-project
 
-This is a hardware-software design project for the DE10 Nano. The registers for four hardware components are placed on the Avalon Bus interface for software side r/w access. See [final-report.md](/docs/final-report.md) for more information.
+This is a hardware-software design project for the DE10 Nano. The registers for four hardware components are placed on the Avalon Bus interface for software side r/w access. See [final-report.md](/docs/final-report.md) and the READMEs in the subfolders for more information.
 
 ## Structure
 
