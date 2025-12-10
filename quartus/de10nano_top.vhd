@@ -1,19 +1,35 @@
 -- SPDX-License-Identifier: MIT
--- Copyright (c) 2025 Trevor Vannoy, Ross K. Snider.  All rights reserved.
+-- Copyright (c) 2024 Ross K. Snider, Trevor Vannoy.  All rights reserved.
+----------------------------------------------------------------------------
+-- Description:  Top level VHDL file for the DE10-Nano
+----------------------------------------------------------------------------
+-- Author:       Ross K. Snider, Trevor Vannoy
+-- Company:      Montana State University
+-- Create Date:  September 1, 2017
+-- Revision:     1.0
+-- License: MIT  (opensource.org/licenses/MIT)
+----------------------------------------------------------------------------
 
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+library altera;
+use altera.altera_primitives_components.all;
+
+-----------------------------------------------------------
+-- Signal Names are defined in the DE10-Nano User Manual
+-- http://de10-nano.terasic.com
+-----------------------------------------------------------
 entity de10nano_top is
   port (
     ----------------------------------------
     --  Clock inputs
     --  See DE10 Nano User Manual page 23
     ----------------------------------------
-    fpga_clk1_50 : in    std_ulogic;
-    fpga_clk2_50 : in    std_ulogic;
-    fpga_clk3_50 : in    std_ulogic;
+    fpga_clk1_50 : in    std_logic;
+    fpga_clk2_50 : in    std_logic;
+    fpga_clk3_50 : in    std_logic;
 
     ----------------------------------------
     --  HDMI
@@ -132,7 +148,7 @@ entity de10nano_top is
     --  when pressed (asserted)
     --  and produce a '1' in the rest (non-pushed) state
     ----------------------------------------
-    push_button_n : in    std_ulogic_vector(1 downto 0);
+    push_button_n : in    std_logic_vector(1 downto 0);
 
     ----------------------------------------
     --  Slide switch inputs (SW)
@@ -141,14 +157,14 @@ entity de10nano_top is
     --  in the down position
     --  (towards the edge of the board)
     ----------------------------------------
-    sw : in    std_ulogic_vector(3 downto 0);
+    sw : in    std_logic_vector(3 downto 0);
 
     ----------------------------------------
     --  LED outputs
     --  See DE10 Nano User Manual page 26
     --  Setting LED to 1 will turn it on
     ----------------------------------------
-    led : out   std_ulogic_vector(7 downto 0);
+    led : out   std_logic_vector(7 downto 0);
 
     ----------------------------------------
     --  GPIO expansion headers (40-pin)
@@ -157,24 +173,24 @@ entity de10nano_top is
     --  Pin 29 = 3.3 supply (1.5A max)
     --  Pins 12, 30 = GND
     ----------------------------------------
-    gpio_0 : inout std_ulogic_vector(35 downto 0);
-    gpio_1 : inout std_ulogic_vector(35 downto 0);
+    gpio_0 : inout std_logic_vector(35 downto 0);
+    gpio_1 : inout std_logic_vector(35 downto 0);
 
     ----------------------------------------
     --  Arudino headers
     --  See DE10 Nano User Manual page 30
     ----------------------------------------
-    arduino_io      : inout std_ulogic_vector(15 downto 0);
-    arduino_reset_n : inout std_ulogic;
+    arduino_io      : inout std_logic_vector(15 downto 0);
+    arduino_reset_n : inout std_logic;
 
     ----------------------------------------
     --  ADC header
     --  See DE10 Nano User Manual page 32
     ----------------------------------------
-    adc_convst : inout std_ulogic;
-    adc_sck    : out   std_ulogic;
-    adc_sdi    : out   std_ulogic;
-    adc_sdo    : in    std_ulogic
+    adc_convst : out   std_logic;
+    adc_sck    : out   std_logic;
+    adc_sdi    : out   std_logic;
+    adc_sdo    : in    std_logic
   );
 end entity de10nano_top;
 
@@ -182,6 +198,11 @@ architecture de10nano_arch of de10nano_top is
 
   component soc_system is
     port (
+      adc_sclk        : out   std_logic;                                        -- sclk
+      adc_cs_n        : out   std_logic;                                        -- cs_n
+      adc_dout        : in    std_logic                     := 'X';             -- dout
+      adc_din         : out   std_logic;                                         -- din
+
       hps_io_hps_io_emac1_inst_tx_clk : out   std_logic;
       hps_io_hps_io_emac1_inst_txd0   : out   std_logic;
       hps_io_hps_io_emac1_inst_txd1   : out   std_logic;
@@ -246,16 +267,24 @@ architecture de10nano_arch of de10nano_top is
       memory_mem_odt                  : out   std_logic;
       memory_mem_dm                   : out   std_logic_vector(3 downto 0);
       memory_oct_rzqin                : in    std_logic;
+
+      pll_0_locked_export_export      : out   std_logic;                                        -- export
+      pwm_controller_b_output         : out   std_logic;                                        -- b_output
+      pwm_controller_g_output         : out   std_logic;                                        -- g_output
+      pwm_controller_r_output         : out   std_logic;                                        -- r_output
+
       clk_clk                         : in    std_logic;
       reset_reset_n                   : in    std_logic
     );
   end component soc_system;
 
-  signal rst_n : std_ulogic;
+signal push_button : std_logic_vector(1 downto 0);
+signal out_r : std_logic := '0';
+signal out_g : std_logic := '1';
+signal out_b : std_logic := '1';
+signal pll_export : std_logic := '0';
 
 begin
-
-  rst_n <= push_button_n(0);
 
   u0 : component soc_system
     port map (
@@ -271,7 +300,9 @@ begin
       hps_io_hps_io_emac1_inst_tx_ctl => hps_enet_tx_en,
       hps_io_hps_io_emac1_inst_rx_clk => hps_enet_rx_clk,
       hps_io_hps_io_emac1_inst_rxd0   => hps_enet_rx_data(0),
-      hps_io_hps_io_emac1_inst_rxd1   => hps_enet_rx_data(1),
+      hps_io_hps_io_emac1_inst_rxd1   => hps_enet_rx_data(1),      -- LTC2308 ADC
+      -- defined from 0x20 to 0x3f
+      -- https://ftp.intel.com/Public/Pub/fpgaup/pub/Teaching_Materials/current/Tutorials/Using_DE_Series_ADC.pdf
       hps_io_hps_io_emac1_inst_rxd2   => hps_enet_rx_data(2),
       hps_io_hps_io_emac1_inst_rxd3   => hps_enet_rx_data(3),
       hps_io_hps_io_gpio_inst_gpio35  => hps_enet_int_n,
@@ -339,11 +370,22 @@ begin
       memory_mem_dm      => hps_ddr3_dm,
       memory_oct_rzqin   => hps_ddr3_rzq,
 
-      -- Fabric clock and reset
-      clk_clk       => fpga_clk1_50,
-      reset_reset_n => rst_n
+      pwm_controller_r_output         => out_r,
+      pwm_controller_g_output         => out_g,
+      pwm_controller_b_output         => out_b,
+      pll_0_locked_export_export      => pll_export,
 
-      -- LTC2308 ADC
+      adc_sclk        => adc_sck,
+      adc_cs_n        => adc_convst,
+      adc_dout        => adc_sdo,
+      adc_din         => adc_sdi,
+
+      clk_clk       => fpga_clk1_50,
+      reset_reset_n => push_button_n(0)
     );
+  
+gpio_0(0) <= out_r;
+gpio_0(1) <= out_g;
+gpio_0(2) <= out_b;
 
 end architecture de10nano_arch;
