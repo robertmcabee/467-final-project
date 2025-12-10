@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EnsembleReport name="soc_system" kind="soc_system" version="1.0" fabric="QSYS">
  <!-- Format version 24.1 1077 (Future versions may contain additional information.) -->
- <!-- 2025.12.09.20:20:05 -->
+ <!-- 2025.12.09.20:54:03 -->
  <!-- A collection of modules and connections -->
  <parameter name="AUTO_GENERATION_ID">
   <type>java.lang.Integer</type>
-  <value>1765336764</value>
+  <value>1765338802</value>
   <derived>false</derived>
   <enabled>true</enabled>
   <visible>false</visible>
@@ -72515,6 +72515,14 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
+    <moduleName>adc_0</moduleName>
+    <slaveName>adc_slave</slaveName>
+    <name>adc_0.adc_slave</name>
+    <baseAddress>0</baseAddress>
+    <span>32</span>
+   </memoryBlock>
+   <memoryBlock>
+    <isBridge>false</isBridge>
     <moduleName>pwm_avalon_0</moduleName>
     <slaveName>avalon_slave_0</slaveName>
     <name>pwm_avalon_0.avalon_slave_0</name>
@@ -85219,6 +85227,57 @@ parameters are a RESULT of the module parameters. -->
   <endConnectionPoint>avalon_slave_0</endConnectionPoint>
  </connection>
  <connection
+   name="jtag_mm1.master/adc_0.adc_slave"
+   kind="avalon"
+   version="24.1"
+   start="jtag_mm1.master"
+   end="adc_0.adc_slave">
+  <parameter name="arbitrationPriority">
+   <type>int</type>
+   <value>1</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <parameter name="baseAddress">
+   <type>java.math.BigInteger</type>
+   <value>0x0000</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <parameter name="defaultConnection">
+   <type>boolean</type>
+   <value>false</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <parameter name="deviceFamily">
+   <type>java.lang.String</type>
+   <value>UNKNOWN</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <parameter name="generateLegacySim">
+   <type>boolean</type>
+   <value>false</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <startModule>jtag_mm1</startModule>
+  <startConnectionPoint>master</startConnectionPoint>
+  <endModule>adc_0</endModule>
+  <endConnectionPoint>adc_slave</endConnectionPoint>
+ </connection>
+ <connection
    name="jtag_mm1.master/pwm_avalon_0.avalon_slave_0"
    kind="avalon"
    version="24.1"
@@ -85953,7 +86012,7 @@ parameters are a RESULT of the module parameters. -->
   <version>24.1</version>
  </plugin>
  <plugin>
-  <instanceCount>91</instanceCount>
+  <instanceCount>92</instanceCount>
   <name>avalon</name>
   <type>com.altera.entityinterfaces.IElementClass</type>
   <subtype>com.altera.entityinterfaces.IConnection</subtype>

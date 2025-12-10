@@ -1215,6 +1215,15 @@
    kind="avalon"
    version="24.1"
    start="jtag_mm1.master"
+   end="adc_0.adc_slave">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0000" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
+ <connection
+   kind="avalon"
+   version="24.1"
+   start="jtag_mm1.master"
    end="pwm_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority" value="1" />
   <parameter name="baseAddress" value="0x0020" />
