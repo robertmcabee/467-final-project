@@ -1,6 +1,10 @@
 # Pulse Width Modifer RGB Device Driver
 
-This `pwm_rgb.c` file compiles to a .ko format. Once loaded, it allows r/w access via `/sys/devices/`.
+This `pwm_rgb.c` file compiles to a .ko format. Once loaded, it allows linux r/w access via the plaintext files corresponding to the registers located in `/sys/devices/platform/ff200020.pwm_rgb`.
+
+The duty cycle registers are in the binary format 13.12 (W.F) and indicate the uptime of the of the 5V pulse sent to a channel of the RGB LED.
+
+The pwm period register is in the binary format 25.19 (W.F) and is the PWM period in milliseconds.
 
 ## Building
 
