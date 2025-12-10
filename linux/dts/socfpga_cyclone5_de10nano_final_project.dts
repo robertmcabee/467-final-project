@@ -10,12 +10,12 @@
         reg = <0xff200000 32>;
     };
 
-    button: adc@ff200030 {
+    button: button@ff200030 {
         compatible = "mcabee,button";
         reg = <0xff200030 4>;
     };
     
-    led: adc@ff200040 {
+    led: led@ff200040 {
         compatible = "mcabee,led";
         reg = <0xff200040 4>;
     };
