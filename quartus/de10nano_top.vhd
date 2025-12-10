@@ -272,7 +272,11 @@ architecture de10nano_arch of de10nano_top is
       pwm_controller_b_output         : out   std_logic;                                        -- b_output
       pwm_controller_g_output         : out   std_logic;                                        -- g_output
       pwm_controller_r_output         : out   std_logic;                                        -- r_output
+		
+		led_out_new_signal              : out   std_logic;
 
+		push_button_new_signal          : in    std_logic                     := 'X';
+		
       clk_clk                         : in    std_logic;
       reset_reset_n                   : in    std_logic
     );
@@ -379,8 +383,12 @@ begin
       adc_cs_n        => adc_convst,
       adc_dout        => adc_sdo,
       adc_din         => adc_sdi,
+		
+		
+	   led_out_new_signal              => gpio_0(3),
 
       clk_clk       => fpga_clk1_50,
+		push_button_new_signal          => not push_button_n(1),
       reset_reset_n => push_button_n(0)
     );
   

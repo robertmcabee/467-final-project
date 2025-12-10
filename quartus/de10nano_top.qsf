@@ -880,6 +880,13 @@ set_instance_assignment -name GLOBAL_SIGNAL OFF -to u0|hps_0|hps_io|border|hps_s
 set_instance_assignment -name GLOBAL_SIGNAL OFF -to u0|hps_0|hps_io|border|hps_sdram_inst|p0|umemphy|uread_datapath|reset_n_fifo_wraddress[3]
 set_instance_assignment -name ENABLE_BENEFICIAL_SKEW_OPTIMIZATION_FOR_NON_GLOBAL_CLOCKS ON -to u0|hps_0|hps_io|border|hps_sdram_inst
 set_instance_assignment -name PLL_COMPENSATION_MODE DIRECT -to u0|hps_0|hps_io|border|hps_sdram_inst|pll0|fbout
+set_global_assignment -name VHDL_FILE ../hdl/button_comp/timed_counter.vhd
+set_global_assignment -name VHDL_FILE ../hdl/button_comp/synchronizer.vhd
+set_global_assignment -name VHDL_FILE ../hdl/button_comp/one_pulse.vhd
+set_global_assignment -name VHDL_FILE ../hdl/button_comp/debouncer.vhd
+set_global_assignment -name VHDL_FILE ../hdl/button_comp/async_conditioner.vhd
+set_global_assignment -name VHDL_FILE ../hdl/led_comp/led.vhd
+set_global_assignment -name SDC_FILE de10nano.sdc
 set_global_assignment -name VHDL_FILE de10nano_top.vhd
 set_global_assignment -name QIP_FILE soc_system/synthesis/soc_system.qip
 set_global_assignment -name SOURCE_FILE db/de10nano_top.cmp.rdb
