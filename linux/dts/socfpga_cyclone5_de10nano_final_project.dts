@@ -10,9 +10,14 @@
         reg = <0xff200000 32>;
     };
 
-    de10nano_adc: adc@ff200030 {
+    button: adc@ff200030 {
         compatible = "mcabee,button";
         reg = <0xff200030 4>;
+    };
+    
+    led: adc@ff200040 {
+        compatible = "mcabee,led";
+        reg = <0xff200040 4>;
     };
     
 };
