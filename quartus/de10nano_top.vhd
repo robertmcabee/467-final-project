@@ -198,6 +198,11 @@ architecture de10nano_arch of de10nano_top is
 
   component soc_system is
     port (
+      adc_0_conduit_export_sclk        : out   std_logic;                                        -- sclk
+      adc_0_conduit_export_cs_n        : out   std_logic;                                        -- cs_n
+      adc_0_conduit_export_dout        : in    std_logic                     := 'X';             -- dout
+      adc_0_conduit_export_din         : out   std_logic                                         -- din
+
       hps_io_hps_io_emac1_inst_tx_clk : out   std_logic;
       hps_io_hps_io_emac1_inst_txd0   : out   std_logic;
       hps_io_hps_io_emac1_inst_txd1   : out   std_logic;
@@ -367,6 +372,14 @@ begin
       pwm_controller_g_output         => out_g,
       pwm_controller_b_output         => out_b,
       pll_0_locked_export_export      => pll_export,
+
+      -- LTC2308 ADC
+      -- defined from 0x20 to 0x3f
+      -- https://ftp.intel.com/Public/Pub/fpgaup/pub/Teaching_Materials/current/Tutorials/Using_DE_Series_ADC.pdf
+      adc_0_conduit_export_sclk        => adc_sck,
+      adc_0_conduit_export_cs_n        => adc_convst,
+      adc_0_conduit_export_dout        => adc_sdo,
+      adc_0_conduit_export_din         => adc_sdi,
 
       clk_clk       => fpga_clk1_50,
       reset_reset_n => push_button_n(0)
