@@ -9,5 +9,10 @@
         compatible = "adsd,de10nano_adc";
         reg = <0xff200000 32>;
     };
+
+    de10nano_adc: adc@ff200030 {
+        compatible = "mcabee,button";
+        reg = <0xff200030 4>;
+    };
     
 };
