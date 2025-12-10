@@ -30,6 +30,38 @@
          type = "String";
       }
    }
+   element custom_button_0
+   {
+      datum _sortIndex
+      {
+         value = "7";
+         type = "int";
+      }
+   }
+   element custom_button_0.avalon_slave_0
+   {
+      datum baseAddress
+      {
+         value = "64";
+         type = "String";
+      }
+   }
+   element custom_led_0
+   {
+      datum _sortIndex
+      {
+         value = "6";
+         type = "int";
+      }
+   }
+   element custom_led_0.avalon_slave_0
+   {
+      datum baseAddress
+      {
+         value = "48";
+         type = "String";
+      }
+   }
    element fpga_clk
    {
       datum _sortIndex
@@ -419,10 +451,20 @@
  <interface name="hps_io" internal="hps.hps_io" type="conduit" dir="end" />
  <interface name="hps_spim0" internal="hps.spim0" />
  <interface name="hps_spim0_sclk_out" internal="hps.spim0_sclk_out" />
+ <interface
+   name="led_out"
+   internal="custom_led_0.output_led"
+   type="conduit"
+   dir="end" />
  <interface name="memory" internal="hps.memory" type="conduit" dir="end" />
  <interface
    name="pll_0_locked_export"
    internal="pll_0.locked"
+   type="conduit"
+   dir="end" />
+ <interface
+   name="push_button"
+   internal="custom_button_0.conduit"
    type="conduit"
    dir="end" />
  <interface
@@ -439,6 +481,8 @@
   <parameter name="numch_" value="8" />
   <parameter name="sclk_freq" value="12.5" />
  </module>
+ <module name="custom_button_0" kind="custom_button" version="1.0" enabled="1" />
+ <module name="custom_led_0" kind="custom_led" version="1.0" enabled="1" />
  <module name="fpga_clk" kind="clock_source" version="24.1" enabled="1">
   <parameter name="clockFrequency" value="50000000" />
   <parameter name="clockFrequencyKnown" value="true" />
@@ -1214,6 +1258,24 @@
  <connection
    kind="avalon"
    version="24.1"
+   start="hps.h2f_lw_axi_master"
+   end="custom_led_0.avalon_slave_0">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0030" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
+ <connection
+   kind="avalon"
+   version="24.1"
+   start="hps.h2f_lw_axi_master"
+   end="custom_button_0.avalon_slave_0">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0040" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
+ <connection
+   kind="avalon"
+   version="24.1"
    start="jtag_mm1.master"
    end="adc_0.adc_slave">
   <parameter name="arbitrationPriority" value="1" />
@@ -1229,12 +1291,40 @@
   <parameter name="baseAddress" value="0x0020" />
   <parameter name="defaultConnection" value="false" />
  </connection>
+ <connection
+   kind="avalon"
+   version="24.1"
+   start="jtag_mm1.master"
+   end="custom_led_0.avalon_slave_0">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0030" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
+ <connection
+   kind="avalon"
+   version="24.1"
+   start="jtag_mm1.master"
+   end="custom_button_0.avalon_slave_0">
+  <parameter name="arbitrationPriority" value="1" />
+  <parameter name="baseAddress" value="0x0040" />
+  <parameter name="defaultConnection" value="false" />
+ </connection>
  <connection kind="clock" version="24.1" start="fpga_clk.clk" end="jtag_mm1.clk" />
  <connection
    kind="clock"
    version="24.1"
    start="fpga_clk.clk"
    end="pwm_avalon_0.clock" />
+ <connection
+   kind="clock"
+   version="24.1"
+   start="fpga_clk.clk"
+   end="custom_led_0.clock" />
+ <connection
+   kind="clock"
+   version="24.1"
+   start="fpga_clk.clk"
+   end="custom_button_0.clock" />
  <connection
    kind="clock"
    version="24.1"
@@ -1262,6 +1352,16 @@
    version="24.1"
    start="fpga_clk.clk_reset"
    end="pwm_avalon_0.reset" />
+ <connection
+   kind="reset"
+   version="24.1"
+   start="fpga_clk.clk_reset"
+   end="custom_led_0.reset" />
+ <connection
+   kind="reset"
+   version="24.1"
+   start="fpga_clk.clk_reset"
+   end="custom_button_0.reset" />
  <interconnectRequirement for="$system" name="qsys_mm.clockCrossingAdapter" value="HANDSHAKE" />
  <interconnectRequirement for="$system" name="qsys_mm.maxAdditionalLatency" value="1" />
 </system>

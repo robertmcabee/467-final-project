@@ -18,7 +18,7 @@ entity led_avalon is
 		avs_readdata : out std_logic_vector(31 downto 0);
 		avs_writedata : in std_logic_vector(31 downto 0);
 		-- external I/O; export to top-level
-		led : out std_logic -- output signal to LED
+		led_out : out std_logic -- output signal to LED
 	);
 end entity led_avalon;
 
@@ -34,11 +34,11 @@ architecture led_avalon_arch of led_avalon is
 		);
 	end component led;
 	
-	signal pattern_sel : std_logic(1 downto 0);
+	signal pattern_sel : std_logic_vector(1 downto 0);
 	
 	begin
 	
-		pattern_sel <= std_logic(pattern_number(1 downto 0));
+		pattern_sel <= std_logic_vector(pattern_number(1 downto 0));
 		
 		avalon_register_read : process(clk)
 			begin
@@ -69,7 +69,7 @@ architecture led_avalon_arch of led_avalon is
 			clk => clk,
 			rst => rst,
 			pattern_sel => pattern_sel,
-			led => led
+			led => led_out
 			);
 	
 	
