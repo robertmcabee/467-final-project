@@ -59,7 +59,7 @@ static ssize_t r_duty_cycle_show(struct device *dev,
     struct device_attribute *attr, char *buf)
 {
     u32 r_duty_cycle;
-    struct r_duty_cycle_dev *priv = dev_get_drvdata(dev);
+    struct pwm_rgb_dev *priv = dev_get_drvdata(dev);
     r_duty_cycle = ioread32(priv->r_duty_cycle);
     return scnprintf(buf, PAGE_SIZE, "%u\n", r_duty_cycle);
 }
@@ -108,7 +108,7 @@ static ssize_t g_duty_cycle_show(struct device *dev,
     struct device_attribute *attr, char *buf)
 {
     u32 g_duty_cycle;
-    struct g_duty_cycle_dev *priv = dev_get_drvdata(dev);
+    struct pwm_rgb_dev *priv = dev_get_drvdata(dev);
     g_duty_cycle = ioread32(priv->g_duty_cycle);
     return scnprintf(buf, PAGE_SIZE, "%u\n", g_duty_cycle);
 }
@@ -157,7 +157,7 @@ static ssize_t b_duty_cycle_show(struct device *dev,
     struct device_attribute *attr, char *buf)
 {
     u32 b_duty_cycle;
-    struct b_duty_cycle_dev *priv = dev_get_drvdata(dev);
+    struct pwm_rgb_dev *priv = dev_get_drvdata(dev);
     b_duty_cycle = ioread32(priv->b_duty_cycle);
     return scnprintf(buf, PAGE_SIZE, "%u\n", b_duty_cycle);
 }
@@ -206,7 +206,7 @@ static ssize_t pwm_period_show(struct device *dev,
     struct device_attribute *attr, char *buf)
 {
     u32 pwm_period;
-    struct pwm_period_dev *priv = dev_get_drvdata(dev);
+    struct pwm_rgb_dev *priv = dev_get_drvdata(dev);
     pwm_period = ioread32(priv->pwm_period);
     return scnprintf(buf, PAGE_SIZE, "%u\n", pwm_period);
 }
@@ -250,9 +250,10 @@ static DEVICE_ATTR_RW(pwm_period);
 // Create an attribute group so the device core can
 // export the attributes for us.
 static struct attribute *pwm_rgb_attrs[] = {
-    &dev_attr_sw_led_control.attr,
-    &dev_attr_base_period.attr,
-    &dev_attr_led_reg.attr,
+    &dev_attr_r_duty_cycle.attr,
+    &dev_attr_g_duty_cycle.attr,
+    &dev_attr_b_duty_cycle.attr,
+    &dev_attr_pwm_period.attr,
     NULL,
 };
 ATTRIBUTE_GROUPS(pwm_rgb);
@@ -416,10 +417,10 @@ static int pwm_rgb_probe(struct platform_device *pdev)
         return PTR_ERR(priv->base_addr);
     }
     // Set the memory addresses for each register.
-    priv->r_duty_cycle = priv->base_addr + r_duty_cycle_OFFSET;
-    priv->g_duty_cycle = priv->base_addr + g_duty_cycle_OFFSET;
-    priv->b_duty_cycle = priv->base_addr + b_duty_cycle_OFFSET;
-    priv->pwm_period = priv->base_addr + pwm_period_OFFSET;
+    priv->r_duty_cycle = priv->base_addr + R_DUTY_CYCLE_OFFSET;
+    priv->g_duty_cycle = priv->base_addr + G_DUTY_CYCLE_OFFSET;
+    priv->b_duty_cycle = priv->base_addr + B_DUTY_CYCLE_OFFSET;
+    priv->pwm_period = priv->base_addr + PWM_PERIOD_OFFSET;
 
     // Do any initializations when module is loaded
     // iowrite32(<value>, priv-><reg_name>);
@@ -451,7 +452,7 @@ static int pwm_rgb_probe(struct platform_device *pdev)
 * This function is called when an pwm_rgb devicee is removed or
 * the driver is removed.
 */
-static int pwm_rgb_remove(struct platform_device *pdev)
+static void pwm_rgb_remove(struct platform_device *pdev)
 {
     // Get the pwm_rgb's private data from the platform device.
     struct pwm_rgb_dev *priv = platform_get_drvdata(pdev);
@@ -462,7 +463,7 @@ static int pwm_rgb_remove(struct platform_device *pdev)
     // Deregister the misc device and remove the /dev/pwm_rgb file.
     misc_deregister(&priv->miscdev);
     pr_info("pwm_rgb_remove successful\n");
-    return 0;
+    return;
 }
 
 /*
@@ -472,7 +473,7 @@ static int pwm_rgb_remove(struct platform_device *pdev)
 * compatible string as defined here.
 */
 static const struct of_device_id pwm_rgb_of_match[] = {
-    { .compatible = "<last_name>,pwm_rgb", },
+    { .compatible = "mcabee,pwm_rgb", },
     { }
 };
 MODULE_DEVICE_TABLE(of, pwm_rgb_of_match);
