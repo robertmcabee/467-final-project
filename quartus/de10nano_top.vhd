@@ -263,9 +263,10 @@ architecture de10nano_arch of de10nano_top is
       memory_mem_dm                   : out   std_logic_vector(3 downto 0);
       memory_oct_rzqin                : in    std_logic;
 
-      pwm_controller_r_output         : out   std_logic;                                        -- r_output
-      pwm_controller_g_output         : out   std_logic;                                        -- g_output
+      pll_0_locked_export_export      : out   std_logic;                                        -- export
       pwm_controller_b_output         : out   std_logic;                                        -- b_output
+      pwm_controller_g_output         : out   std_logic;                                        -- g_output
+      pwm_controller_r_output         : out   std_logic;                                        -- r_output
 
       clk_clk                         : in    std_logic;
       reset_reset_n                   : in    std_logic
@@ -276,6 +277,7 @@ signal push_button : std_logic_vector(1 downto 0);
 signal out_r : std_logic := '0';
 signal out_g : std_logic := '1';
 signal out_b : std_logic := '1';
+signal pll_export : std_logic := '0';
 
 begin
 
@@ -361,16 +363,17 @@ begin
       memory_mem_dm      => hps_ddr3_dm,
       memory_oct_rzqin   => hps_ddr3_rzq,
 
-      pwm_controller_r_output  => out_r,
-      pwm_controller_g_output  => out_g,
-      pwm_controller_b_output  => out_b,
+      pwm_controller_r_output         => out_r,
+      pwm_controller_g_output         => out_g,
+      pwm_controller_b_output         => out_b,
+      pll_0_locked_export_export      => pll_export,
 
       clk_clk       => fpga_clk1_50,
       reset_reset_n => push_button_n(0)
     );
   
-gpio_0(0) <= not out_r;
-gpio_0(1) <= not out_g;
-gpio_0(2) <= not out_b;
+gpio_0(0) <= out_r;
+gpio_0(1) <= out_g;
+gpio_0(2) <= out_b;
 
 end architecture de10nano_arch;
