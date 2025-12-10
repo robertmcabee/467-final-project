@@ -373,21 +373,26 @@ begin
       memory_mem_odt     => hps_ddr3_odt,
       memory_mem_dm      => hps_ddr3_dm,
       memory_oct_rzqin   => hps_ddr3_rzq,
-
+		
+		-- PWM address: 0x20 -- 0x2f (relevant 0x00 -- 0x0f, 0x0c -- 0x0f is uptime)
       pwm_controller_r_output         => out_r,
       pwm_controller_g_output         => out_g,
       pwm_controller_b_output         => out_b,
       pll_0_locked_export_export      => pll_export,
 
-      adc_sclk        => adc_sck,
-      adc_cs_n        => adc_convst,
-      adc_dout        => adc_sdo,
-      adc_din         => adc_sdi,
+		-- ADC uses lower 12 bits as data
+		-- PWM set up to also use 12 lower bits as input data
+		-- ADC address: 0x00 -- 0x1f (relevant 0x00 -- 0x0b)
+      adc_sclk        => adc_sck, -- adc clock
+      adc_cs_n        => adc_convst, -- 
+      adc_dout        => adc_sdo, -- adc data out
+      adc_din         => adc_sdi, -- adc data in
 		
-		
+		-- CUSTOM_LED address: 0x40 -- 0x4f (relevant 0x40 -- 0x43)
 	   led_out_new_signal              => gpio_0(3),
 
       clk_clk       => fpga_clk1_50,
+		-- CUSTUM_BUTTON address: 0x30 -- 0x3f (relevant 0x30 -- 0x33)
 		push_button_new_signal          => not push_button_n(1),
       reset_reset_n => push_button_n(0)
     );
