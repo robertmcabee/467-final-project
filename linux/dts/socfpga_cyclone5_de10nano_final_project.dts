@@ -15,4 +15,9 @@
         reg = <0xff200030 4>;
     };
     
+    de10nano_adc: adc@ff200040 {
+        compatible = "mcabee,button";
+        reg = <0xff200040 4>;
+    };
+    
 };
