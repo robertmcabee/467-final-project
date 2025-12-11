@@ -3,20 +3,25 @@
 This is a hardware-software design project for the DE10 Nano. The registers for four hardware components are placed on the Avalon Bus interface for software side r/w access.
 
 ## System Overview
-    Our system contains a total of 14 active registers, 8 of which we access through software. 8 registers (3 accessed) are dedicated to the ADC monitor, 4 registers (3 accessed) are dedicated to the pwm controller, 1 register is dedicated to the custom push button counter, and 1 register is dedicated to the led pattern state. 
-    <br />
-    Additionally, our system has 2 input devices and 2 output devices. Our input devices include our 3 potentiometers (device 1) and our custom push button (device 2). Our output devices include our RGB LED (device 1) and our custom led (device 2). The exact connections can be seen in our circuit diagram.
-    <br />
-    Finally, our system requires device driver implementations to be funtional. Using the avalon bus and HPS, we access our registers from the linux kernel. The details for implementing these drivers can be found in readme files within the linux and sw project folders. For full operation, we provide bash files to cycle between operations and manage our registers through software.
-    <br />
-    Our ADC input device constantly reads in a voltage on a 5 volt scale and updates the lower 12 bits of its registers accordingly. LAlthough 8 registers are allocated for the purpose of reading from the 8 on-board ADC devices, we only access the lower 3. 
-    <br />
-    Our RGB output device maintains 4 registers. The first 3 correspond to red, green, and blue colors. The final register corresponds to the base period for the RGB system. The red, green, and blue color outputs are controlled by the lower 12 bits of their corresponding registers by implemeting proportional duty cycles to those 12-bit values.
+
+Our system contains a total of 14 active registers, 8 of which we access through software. 8 registers (3 accessed) are dedicated to the ADC monitor, 4 registers (3 accessed) are dedicated to the pwm controller, 1 register is dedicated to the custom push button counter, and 1 register is dedicated to the led pattern state. 
+
+Additionally, our system has 2 input devices and 2 output devices. Our input devices include our 3 potentiometers (device 1) and our custom push button (device 2). Our output devices include our RGB LED (device 1) and our custom led (device 2). The exact connections can be seen in our circuit diagram.
+
+Finally, our system requires device driver implementations to be funtional. Using the avalon bus and HPS, we access our registers from the linux kernel. The details for implementing these drivers can be found in readme files within the linux and sw project folders. For full operation, we provide bash files to cycle between operations and manage our registers through software.
+
+Our ADC input device constantly reads in a voltage on a 5 volt scale and updates the lower 12 bits of its registers accordingly. LAlthough 8 registers are allocated for the purpose of reading from the 8 on-board ADC devices, we only access the lower 3. 
+
+Our RGB output device maintains 4 registers. The first 3 correspond to red, green, and blue colors. The final register corresponds to the base period for the RGB system. The red, green, and blue color outputs are controlled by the lower 12 bits of their corresponding registers by implemeting proportional duty cycles to those 12-bit values.
 
 ### Diagrams / Architecture
+
 System Architecture Diagram:
+
 ![System Architecture Diagram](assets/Final_System_Architecture.png)
+
 Circuit Diagram:
+
 ![Circuit Diagram](assets/Final_circuit_diagram.png)
 
 ### Memory Map
